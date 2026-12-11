@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}{% if login_mode == 'admin' %}Admin Login{% else %}Student Login{% endif %} — SMART CANTEEN{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="sc-auth-wrapper fade-up">
+    <div class="sc-auth-card">
+      <div class="sc-mode-tabs mb-4">
+        <a href="{{ url_for('login_page') }}" class="sc-mode-tab {% if login_mode != 'admin' %}active{% endif %}">
+          <i class="bi bi-mortarboard-fill me-1"></i>Student Login
+        </a>
+        <a href="{{ url_for('admin_login_page') }}" class="sc-mode-tab {% if login_mode == 'admin' %}active{% endif %}">
+          <i class="bi bi-shield-lock-fill me-1"></i>Admin Login
+        </a>
+      </div>
+
+      <div class="text-center mb-4">
+        <div class="sc-brand-icon mx-auto mb-3" style="width:52px;height:52px;font-size:1.5rem;{% if login_mode == 'admin' %}background:linear-gradient(135deg,#1b4332,#2d6a4f);{% endif %}">
+          <i class="bi {% if login_mode == 'admin' %}bi-shield-check{% else %}bi-person-badge{% endif %}"></i>
+        </div>
+        <h3 class="fw-bold mb-1" style="color: var(--sc-green);">
+          {% if login_mode == 'admin' %}Administrator Sign In{% else %}Student Sign In{% endif %}
+        </h3>
+        <p class="text-muted small mb-0">
+          {% if login_mode == 'admin' %}
+          Access menu management, live orders, and daily sales analytics.
+          {% else %}
+          Log in with your college email or Student ID to order and track meals.
+          {% endif %}
+        </p>
+      </div>
+
+      <div id="loginAlert" class="alert d-none rounded-3 small" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <input type="hidden" id="loginMode" value="{{ login_mode or 'student' }}" />
+
+        <div class="mb-3">
+          <label for="loginIdentifier" class="form-label fw-semibold small">
+            {% if login_mode == 'admin' %}Admin Email{% else %}Email Address or Student ID{% endif %}
+          </label>
+          <input type="text"
+                 class="form-control sc-form-control"
+                 id="loginIdentifier"
+                 placeholder="{% if login_mode == 'admin' %}admin@smartcanteen.edu{% else %}aarav@college.edu or STU-2026-101{% endif %}"
+                 required />
+          <div class="invalid-feedback">Please enter your email{% if login_mode != 'admin' %} or Student ID{% endif %}.</div>
+        </div>
+
+        <div class="mb-4">
+          <label for="loginPassword" class="form-label fw-semibold small">Password</label>
+          <div class="input-group">
+            <input type="password"
+                   class="form-control sc-form-control"
+                   id="loginPassword"
+                   placeholder="Enter your password"
+                   required />
+            <button class="btn btn-outline-secondary" type="button" id="toggleLoginPwd" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          <div class="invalid-feedback">Please enter your password.</div>
+        </div>
+
+        <button type="submit" class="btn {% if login_mode == 'admin' %}btn-sc-green{% else %}btn-sc-primary{% endif %} w-100 py-2" id="loginSubmitBtn">
+          <i class="bi bi-box-arrow-in-right me-1"></i>
+          {% if login_mode == 'admin' %}Sign In as Admin{% else %}Sign In{% endif %}
+        </button>
+      </form>
+
+      <!-- Demo Credentials Helper -->
+      <div class="mt-4 p-3 rounded-4 small" style="background: var(--sc-cream); border: 1px dashed var(--sc-border);">
+        <div class="fw-bold text-success mb-1"><i class="bi bi-info-circle me-1"></i>Demo Credentials</div>
+        {% if login_mode == 'admin' %}
+        <div class="text-muted">Email: <code>admin@smartcanteen.edu</code> &bull; Password: <code>Admin@123</code></div>
+        <button type="button" class="btn btn-sm btn-link p-0 mt-1 fw-semibold text-decoration-none" id="fillDemoBtn">
+          Auto-fill Demo Admin
+        </button>
+        {% else %}
+        <div class="text-muted">Email: <code>aarav@college.edu</code> &bull; Password: <code>Student@123</code></div>
+        <button type="button" class="btn btn-sm btn-link p-0 mt-1 fw-semibold text-decoration-none" id="fillDemoBtn">
+          Auto-fill Demo Student
+        </button>
+        {% endif %}
+      </div>
+
+      {% if login_mode != 'admin' %}
+      <div class="text-center mt-4 small text-muted">
+        New to Smart Canteen?
+        <a href="{{ url_for('register_page') }}" class="fw-bold text-decoration-none" style="color: var(--sc-orange);">
+          Create Student Account
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("loginForm");
+  const identifierEl = document.getElementById("loginIdentifier");
+  const passwordEl = document.getElementById("loginPassword");
+  const modeEl = document.getElementById("loginMode");
+  const alertEl = document.getElementById("loginAlert");
+  const submitBtn = document.getElementById("loginSubmitBtn");
+  const toggleBtn = document.getElementById("toggleLoginPwd");
+  const fillDemoBtn = document.getElementById("fillDemoBtn");
+
+  toggleBtn.addEventListener("click", () => {
+    const isPwd = passwordEl.type === "password";
+    passwordEl.type = isPwd ? "text" : "password";
+    toggleBtn.innerHTML = isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+  });
+
+  if (fillDemoBtn) {
+    fillDemoBtn.addEventListener("click", () => {
+      if (modeEl.value === "admin") {
+        identifierEl.value = "admin@smartcanteen.edu";
+        passwordEl.value = "Admin@123";
+      } else {
+        identifierEl.value = "aarav@college.edu";
+        passwordEl.value = "Student@123";
+      }
+    });
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    alertEl.classList.add("d-none");
+
+    const identifier = identifierEl.value.trim();
+    const password = passwordEl.value;
+    if (!identifier || !password) {
+      form.classList.add("was-validated");
+      return;
+    }
+
+    const origText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Signing in...';
+
+    try {
+      const res = await apiFetch("/api/login", {
+        method: "POST",
+        body: JSON.stringify({
+          identifier,
+          password,
+          login_mode: modeEl.value,
+        }),
+      });
+      showToast(res.message || "Signed in!", "success");
+      const params = new URLSearchParams(window.location.search);
+      const nextUrl = params.get("next");
+      if (nextUrl && nextUrl.startsWith("/")) {
+        window.location.href = nextUrl;
+      } else if (res.user && res.user.role === "admin") {
+        window.location.href = "/admin";
+      } else {
+        window.location.href = "/menu";
+      }
+    } catch (err) {
+      alertEl.className = "alert alert-danger rounded-3 small";
+      alertEl.textContent = err.message;
+      alertEl.classList.remove("d-none");
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = origText;
+    }
+  });
+});
+</script>
+{% endblock %}

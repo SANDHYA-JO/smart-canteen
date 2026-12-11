@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#FDE6CC"/>
+    </radialGradient>
+    <linearGradient id="cake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6B96E"/>
+      <stop offset="100%" stop-color="#C87528"/>
+    </linearGradient>
+    <linearGradient id="syrup" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1B4332" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="800" height="560" fill="url(#bg)"/>
+  <circle cx="120" cy="100" r="90" fill="#1B4332" opacity="0.06"/>
+  <circle cx="690" cy="460" r="110" fill="#EA580C" opacity="0.08"/>
+  <!-- Plate -->
+  <ellipse cx="400" cy="365" rx="260" ry="125" fill="#FFFFFF" filter="url(#sh)"/>
+  <ellipse cx="400" cy="365" rx="210" ry="95" fill="#FAF6F0" stroke="#EFE6D8" stroke-width="3"/>
+  <!-- Pancake Stack -->
+  <ellipse cx="400" cy="355" rx="150" ry="52" fill="#9A5318"/>
+  <ellipse cx="400" cy="342" rx="150" ry="50" fill="url(#cake)"/>
+  <ellipse cx="400" cy="318" rx="142" ry="48" fill="#9A5318"/>
+  <ellipse cx="400" cy="306" rx="142" ry="46" fill="url(#cake)"/>
+  <ellipse cx="400" cy="282" rx="134" ry="44" fill="#9A5318"/>
+  <ellipse cx="400" cy="270" rx="134" ry="42" fill="url(#cake)"/>
+  <!-- Honey Syrup Drizzle -->
+  <path d="M295 262 C325 245, 475 245, 505 262 C522 272, 508 310, 495 318 C482 325, 478 288, 462 292 C446 296, 444 344, 428 346 C412 348, 405 294, 386 296 C367 298, 366 336, 350 334 C334 332, 336 290, 316 292 C298 294, 282 275, 295 262 Z" fill="url(#syrup)" opacity="0.92"/>
+  <!-- Butter Pat -->
+  <rect x="372" y="232" width="56" height="32" rx="8" fill="#FEF08A" stroke="#FACC15" stroke-width="2" transform="rotate(-6 400 248)"/>
+  <!-- Strawberries & Blueberries -->
+  <path d="M325 258 C312 232, 348 214, 362 238 C372 254, 344 274, 325 258 Z" fill="#DC2626"/>
+  <path d="M440 250 C432 222, 468 212, 476 238 C482 256, 452 270, 440 250 Z" fill="#EF4444"/>
+  <circle cx="352" cy="222" r="14" fill="#1E3A8A"/>
+  <circle cx="356" cy="218" r="4" fill="#60A5FA" opacity="0.7"/>
+  <circle cx="425" cy="224" r="13" fill="#1E40AF"/>
+  <circle cx="385" cy="212" r="12" fill="#1D4ED8"/>
+  <circle cx="305" cy="368" r="13" fill="#1E3A8A"/>
+  <circle cx="496" cy="370" r="13" fill="#1E40AF"/>
+  <!-- Mint Leaf -->
+  <path d="M460 220 C478 196, 510 202, 502 224 C494 242, 466 238, 460 220 Z" fill="#1B4332"/>
+</svg>

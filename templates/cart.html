@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart &amp; Checkout — SMART CANTEEN{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <span class="text-uppercase fw-bold small" style="color: var(--sc-orange); letter-spacing: 0.08em;">Order Review</span>
+        <h1 class="fw-bold mb-1" style="color: var(--sc-green);">Your Canteen Cart</h1>
+        <p class="text-muted mb-0">Adjust quantities, review your order summary, and place your order online.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('menu_page') }}" class="btn btn-sc-outline btn-sm">
+          <i class="bi bi-plus-circle me-1"></i>Add More Food
+        </a>
+        <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 d-none" id="clearCartBtn">
+          <i class="bi bi-trash me-1"></i>Clear Cart
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-4" id="cartLayout">
+      <!-- Left: Cart Items -->
+      <div class="col-lg-8">
+        <div class="sc-surface-card p-3 p-md-4" id="cartItemsContainer">
+          <div class="text-center py-5">
+            <div class="spinner-border text-warning" role="status"></div>
+            <div class="small text-muted mt-2">Loading your cart...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Order Summary & Confirmation -->
+      <div class="col-lg-4">
+        <div class="sc-surface-card p-4 position-sticky" style="top: 90px;">
+          <h5 class="fw-bold mb-3" style="color: var(--sc-green);">Order Summary</h5>
+
+          <div id="unavailableWarning" class="alert alert-warning small rounded-3 d-none">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            Some items in your cart are currently unavailable. Please remove them before placing your order.
+          </div>
+
+          <div class="d-flex justify-content-between text-muted small mb-2">
+            <span>Total Items</span>
+            <span class="fw-semibold text-dark" id="summaryItemCount">0</span>
+          </div>
+          <div class="d-flex justify-content-between text-muted small mb-2">
+            <span>Subtotal</span>
+            <span class="fw-semibold text-dark" id="summarySubtotal">₹0</span>
+          </div>
+          <div class="d-flex justify-content-between text-muted small mb-3">
+            <span>Packaging &amp; Counter Fee</span>
+            <span class="fw-semibold text-success">FREE</span>
+          </div>
+
+          <hr />
+
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <span class="fw-bold fs-5">Total Amount</span>
+            <span class="fw-bold fs-4 brand-font" style="color: var(--sc-orange);" id="summaryTotal">₹0</span>
+          </div>
+
+          {% if user %}
+          <button type="button" class="btn btn-sc-primary w-100 py-2 mb-2" id="placeOrderBtn" disabled>
+            <i class="bi bi-bag-check-fill me-1"></i>Confirm &amp; Place Order
+          </button>
+          <div class="small text-muted text-center">
+            Ordering as <strong>{{ user.name }}</strong> ({{ user.student_id or user.email }})
+          </div>
+          {% else %}
+          <a href="{{ url_for('login_page', next='/cart') }}" class="btn btn-sc-green w-100 py-2 mb-2">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Login to Place Order
+          </a>
+          <div class="small text-muted text-center">
+            Your cart items are saved while you sign in.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Order Confirmation Modal -->
+<div class="modal fade" id="orderSuccessModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+      <div class="p-4 text-center text-white" style="background: linear-gradient(135deg, var(--sc-green), var(--sc-green-mid));">
+        <div class="rounded-circle bg-white text-success d-inline-flex align-items-center justify-content-center mb-3" style="width:64px;height:64px;font-size:2rem;">
+          <i class="bi bi-check-lg"></i>
+        </div>
+        <h4 class="fw-bold mb-1">Order Confirmed!</h4>
+        <p class="small opacity-75 mb-0">Your food is queued in the Smart Canteen kitchen.</p>
+      </div>
+      <div class="modal-body p-4">
+        <div class="p-3 rounded-4 mb-3 text-center" style="background: var(--sc-cream);">
+          <div class="small text-muted text-uppercase fw-semibold">Unique Order ID</div>
+          <div class="fs-4 fw-bold brand-font" style="color: var(--sc-orange);" id="confirmedOrderId">-</div>
+        </div>
+        <div id="confirmedOrderItems" class="small mb-3"></div>
+        <div class="d-flex justify-content-between fw-bold border-top pt-3">
+          <span>Total Paid / Payable</span>
+          <span class="fs-5 text-success" id="confirmedOrderTotal">₹0</span>
+        </div>
+      </div>
+      <div class="modal-footer border-0 px-4 pb-4 pt-0 d-flex gap-2">
+        <a href="{{ url_for('menu_page') }}" class="btn btn-sc-outline flex-fill">Order More</a>
+        <a href="{{ url_for('orders_page') }}" class="btn btn-sc-primary flex-fill" id="trackNewOrderLink">
+          <i class="bi bi-radar me-1"></i>Track Order
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const container = document.getElementById("cartItemsContainer");
+  const clearCartBtn = document.getElementById("clearCartBtn");
+  const summaryCount = document.getElementById("summaryItemCount");
+  const summarySubtotal = document.getElementById("summarySubtotal");
+  const summaryTotal = document.getElementById("summaryTotal");
+  const placeOrderBtn = document.getElementById("placeOrderBtn");
+  const unavailableWarning = document.getElementById("unavailableWarning");
+
+  async function fetchCart() {
+    try {
+      const data = await apiFetch("/api/cart");
+      renderCart(data);
+    } catch (err) {
+      container.innerHTML = `<div class="alert alert-danger">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function renderCart(cart) {
+    const items = cart.items || [];
+    updateCartBadge(cart.total_items || 0);
+    summaryCount.textContent = cart.total_items || 0;
+    summarySubtotal.textContent = formatPrice(cart.total_amount || 0);
+    summaryTotal.textContent = formatPrice(cart.total_amount || 0);
+
+    unavailableWarning.classList.toggle("d-none", !cart.has_unavailable);
+    clearCartBtn.classList.toggle("d-none", items.length === 0);
+
+    if (placeOrderBtn) {
+      placeOrderBtn.disabled = items.length === 0 || Boolean(cart.has_unavailable);
+    }
+
+    if (items.length === 0) {
+      container.innerHTML = `
+        <div class="text-center py-5">
+          <div class="fs-1 text-muted mb-2"><i class="bi bi-bag-x"></i></div>
+          <h5 class="fw-bold">Your cart is empty</h5>
+          <p class="text-muted small mb-4">Looks like you haven't added any delicious canteen food yet.</p>
+          <a href="/menu" class="btn btn-sc-primary px-4">Browse Food Menu</a>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = items.map((item) => `
+      <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 py-3 border-bottom">
+        <div class="d-flex align-items-center gap-3">
+          <img src="${escapeHtml(item.image_url)}"
+               onerror="this.src='/static/images/placeholder_food.jpg'"
+               alt="${escapeHtml(item.food_name)}"
+               class="rounded-3 object-fit-cover flex-shrink-0"
+               style="width: 78px; height: 78px;" />
+          <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <h6 class="fw-bold mb-0">${escapeHtml(item.food_name)}</h6>
+              ${
+                item.availability
+                  ? ""
+                  : '<span class="badge bg-danger rounded-pill">Unavailable</span>'
+              }
+            </div>
+            <div class="small text-muted">${escapeHtml(item.category)} &bull; ${formatPrice(item.price)} each</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between justify-content-sm-end gap-3">
+          <div class="sc-qty-control">
+            <button type="button" class="sc-qty-btn" onclick="changeCartQty(${item.food_id}, ${item.quantity - 1})" aria-label="Decrease quantity">-</button>
+            <span class="sc-qty-value">${item.quantity}</span>
+            <button type="button" class="sc-qty-btn" onclick="changeCartQty(${item.food_id}, ${item.quantity + 1})" ${item.quantity >= 20 || !item.availability ? "disabled" : ""} aria-label="Increase quantity">+</button>
+          </div>
+
+          <div class="text-end" style="min-width: 75px;">
+            <div class="fw-bold" style="color: var(--sc-green);">${formatPrice(item.subtotal)}</div>
+          </div>
+
+          <button type="button" class="btn btn-sm btn-outline-danger rounded-circle" onclick="removeCartItem(${item.food_id})" title="Remove item" aria-label="Remove item">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  window.changeCartQty = async function (foodId, newQty) {
+    try {
+      const data = await apiFetch(`/api/cart/${foodId}`, {
+        method: "PUT",
+        body: JSON.stringify({ quantity: newQty }),
+      });
+      renderCart(data);
+    } catch (err) {
+      showToast(err.message, "error");
+      fetchCart();
+    }
+  };
+
+  window.removeCartItem = async function (foodId) {
+    try {
+      const data = await apiFetch(`/api/cart/${foodId}`, { method: "DELETE" });
+      renderCart(data);
+      showToast("Item removed from cart.", "info");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  clearCartBtn.addEventListener("click", async () => {
+    try {
+      const data = await apiFetch("/api/cart", { method: "DELETE" });
+      renderCart(data);
+      showToast("Cart cleared.", "info");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+
+  if (placeOrderBtn) {
+    placeOrderBtn.addEventListener("click", async () => {
+      const orig = placeOrderBtn.innerHTML;
+      placeOrderBtn.disabled = true;
+      placeOrderBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Placing Order...';
+
+      try {
+        const res = await apiFetch("/api/orders", {
+          method: "POST",
+          body: JSON.stringify({}),
+        });
+        const order = res.order;
+        updateCartBadge(0);
+        fetchCart();
+
+        document.getElementById("confirmedOrderId").textContent = order.order_id;
+        document.getElementById("confirmedOrderTotal").textContent = formatPrice(order.total_amount);
+        document.getElementById("confirmedOrderItems").innerHTML = order.items
+          .map((it) => `
+            <div class="d-flex justify-content-between py-1">
+              <span>${it.quantity} &times; ${escapeHtml(it.food_name)}</span>
+              <span class="fw-semibold">${formatPrice(it.subtotal)}</span>
+            </div>
+          `)
+          .join("");
+        document.getElementById("trackNewOrderLink").href = `/orders?track=${encodeURIComponent(order.order_id)}`;
+
+        const modal = new bootstrap.Modal(document.getElementById("orderSuccessModal"));
+        modal.show();
+      } catch (err) {
+        showToast(err.message, "error");
+        placeOrderBtn.disabled = false;
+        placeOrderBtn.innerHTML = orig;
+        fetchCart();
+      }
+    });
+  }
+
+  fetchCart();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Student Registration — SMART CANTEEN{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="sc-auth-wrapper fade-up">
+    <div class="sc-auth-card">
+      <div class="text-center mb-4">
+        <div class="sc-brand-icon mx-auto mb-3" style="width:52px;height:52px;font-size:1.5rem;">
+          <i class="bi bi-person-plus-fill"></i>
+        </div>
+        <h3 class="fw-bold mb-1" style="color: var(--sc-green);">Create Student Account</h3>
+        <p class="text-muted small mb-0">Register once to pre-order campus meals and track live pickup updates.</p>
+      </div>
+
+      <div id="registerAlert" class="alert d-none rounded-3 small" role="alert"></div>
+
+      <form id="registerForm" novalidate>
+        <div class="mb-3">
+          <label for="regName" class="form-label fw-semibold small">Full Name</label>
+          <input type="text" class="form-control sc-form-control" id="regName" placeholder="e.g., Priya Nair" minlength="2" maxlength="80" required />
+          <div class="invalid-feedback">Please enter your full name (at least 2 characters).</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="regStudentId" class="form-label fw-semibold small">Student ID</label>
+          <input type="text" class="form-control sc-form-control" id="regStudentId" placeholder="e.g., STU-2026-205" pattern="^[A-Za-z0-9_-]{3,30}$" required />
+          <div class="invalid-feedback">Student ID must be 3–30 letters, numbers, hyphens, or underscores.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="regEmail" class="form-label fw-semibold small">College Email Address</label>
+          <input type="email" class="form-control sc-form-control" id="regEmail" placeholder="priya@college.edu" required />
+          <div class="invalid-feedback">Please provide a valid email address.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="regPassword" class="form-label fw-semibold small">Password</label>
+          <input type="password" class="form-control sc-form-control" id="regPassword" placeholder="Minimum 6 characters" minlength="6" required />
+          <div class="invalid-feedback">Password must be at least 6 characters long.</div>
+        </div>
+
+        <div class="mb-4">
+          <label for="regConfirmPassword" class="form-label fw-semibold small">Confirm Password</label>
+          <input type="password" class="form-control sc-form-control" id="regConfirmPassword" placeholder="Re-enter password" minlength="6" required />
+          <div class="invalid-feedback" id="confirmFeedback">Passwords must match.</div>
+        </div>
+
+        <button type="submit" class="btn btn-sc-primary w-100 py-2" id="regSubmitBtn">
+          <i class="bi bi-check2-circle me-1"></i>Register &amp; Continue
+        </button>
+      </form>
+
+      <div class="text-center mt-4 small text-muted">
+        Already registered?
+        <a href="{{ url_for('login_page') }}" class="fw-bold text-decoration-none" style="color: var(--sc-green);">
+          Sign In Here
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("registerForm");
+  const nameEl = document.getElementById("regName");
+  const sidEl = document.getElementById("regStudentId");
+  const emailEl = document.getElementById("regEmail");
+  const pwdEl = document.getElementById("regPassword");
+  const confirmEl = document.getElementById("regConfirmPassword");
+  const alertEl = document.getElementById("registerAlert");
+  const submitBtn = document.getElementById("regSubmitBtn");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    alertEl.classList.add("d-none");
+    confirmEl.setCustomValidity("");
+
+    if (pwdEl.value !== confirmEl.value) {
+      confirmEl.setCustomValidity("Passwords do not match");
+    }
+
+    if (!form.checkValidity()) {
+      form.classList.add("was-validated");
+      return;
+    }
+
+    const orig = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating account...';
+
+    try {
+      const res = await apiFetch("/api/register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: nameEl.value.trim(),
+          student_id: sidEl.value.trim(),
+          email: emailEl.value.trim(),
+          password: pwdEl.value,
+        }),
+      });
+      showToast(res.message || "Account created!", "success");
+      window.location.href = "/menu";
+    } catch (err) {
+      alertEl.className = "alert alert-danger rounded-3 small";
+      alertEl.textContent = err.message;
+      alertEl.classList.remove("d-none");
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = orig;
+    }
+  });
+});
+</script>
+{% endblock %}

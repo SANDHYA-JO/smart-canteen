@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FDE68A" stop-opacity="0.45"/>
+    </radialGradient>
+    <linearGradient id="mango" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1B4332" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="800" height="560" fill="url(#bg)"/>
+  <path d="M445 80 L410 240" stroke="#EA580C" stroke-width="14" stroke-linecap="round"/>
+  <!-- Glass -->
+  <path d="M300 165 L500 165 L470 475 C468 490, 456 500, 440 500 L360 500 C344 500, 332 490, 330 475 Z" fill="#FFFFFF" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="6" filter="url(#sh)"/>
+  <path d="M310 200 L490 200 L463 468 C462 480, 452 488, 440 488 L360 488 C348 488, 338 480, 337 468 Z" fill="url(#mango)"/>
+  <!-- Foam Top -->
+  <ellipse cx="400" cy="200" rx="90" ry="20" fill="#FEF3C7"/>
+  <!-- Mango Cubes & Pistachios -->
+  <rect x="355" y="176" width="22" height="22" rx="5" fill="#F59E0B" transform="rotate(-12 366 187)"/>
+  <rect x="395" y="172" width="22" height="22" rx="5" fill="#D97706" transform="rotate(10 406 183)"/>
+  <circle cx="385" cy="198" r="5" fill="#1B4332"/>
+  <circle cx="425" cy="195" r="5" fill="#16A34A"/>
+</svg>

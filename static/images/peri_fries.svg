@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#FFE4C4"/>
+    </radialGradient>
+    <linearGradient id="fry" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1B4332" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="560" fill="url(#bg)"/>
+  <!-- Fries -->
+  <g filter="url(#sh)">
+    <rect x="285" y="130" width="32" height="190" rx="8" fill="url(#fry)" transform="rotate(-14 300 220)"/>
+    <rect x="330" y="105" width="32" height="205" rx="8" fill="url(#fry)" transform="rotate(-6 346 205)"/>
+    <rect x="380" y="95" width="34" height="215" rx="8" fill="url(#fry)"/>
+    <rect x="430" y="110" width="32" height="200" rx="8" fill="url(#fry)" transform="rotate(7 446 210)"/>
+    <rect x="475" y="135" width="32" height="185" rx="8" fill="url(#fry)" transform="rotate(15 491 225)"/>
+    <rect x="355" y="135" width="30" height="185" rx="8" fill="#FDE047" transform="rotate(-3 370 225)"/>
+    <rect x="405" y="130" width="30" height="190" rx="8" fill="#FDE047" transform="rotate(4 420 225)"/>
+  </g>
+  <!-- Peri-Peri Spice Specks -->
+  <circle cx="345" cy="160" r="4" fill="#DC2626"/>
+  <circle cx="395" cy="145" r="4" fill="#DC2626"/>
+  <circle cx="445" cy="165" r="4" fill="#DC2626"/>
+  <circle cx="315" cy="195" r="4" fill="#B91C1C"/>
+  <!-- Cup / Basket -->
+  <path d="M270 250 L530 250 L495 450 C492 465, 480 475, 464 475 L336 475 C320 475, 308 465, 305 450 Z" fill="#1B4332" filter="url(#sh)"/>
+  <path d="M275 250 C340 275, 460 275, 525 250" fill="none" stroke="#EA580C" stroke-width="10"/>
+  <!-- Garlic Dip Cup -->
+  <circle cx="620" cy="410" r="64" fill="#FFFFFF" filter="url(#sh)"/>
+  <circle cx="620" cy="410" r="50" fill="#FEFCE8"/>
+  <circle cx="620" cy="406" r="6" fill="#16A34A"/>
+</svg>

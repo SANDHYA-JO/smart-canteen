@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}SMART CANTEEN — Fresh Campus Food Ordering{% endblock %}
+
+{% block content %}
+<!-- Hero / Welcome Section -->
+<section class="sc-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 fade-up">
+        <div class="sc-hero-pill">
+          <i class="bi bi-lightning-charge-fill text-warning"></i>
+          <span>Zero Queue • Freshly Prepared on Campus</span>
+        </div>
+        <h1 class="sc-hero-title mb-3">
+          Welcome to <span class="highlight">SMART CANTEEN</span>
+        </h1>
+        <p class="sc-hero-subtitle mb-4">
+          Browse today’s freshly cooked breakfast, wholesome lunches, crispy snacks, and chilled beverages. Place your order in seconds and pick it up right when it’s piping hot.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('menu_page') }}" class="btn btn-sc-primary btn-lg px-4">
+            <i class="bi bi-compass me-2"></i>Explore Menu
+          </a>
+          {% if not user %}
+          <a href="{{ url_for('register_page') }}" class="btn btn-sc-outline btn-lg px-4">
+            Student Sign Up
+          </a>
+          {% else %}
+          <a href="{{ url_for('orders_page') }}" class="btn btn-sc-outline btn-lg px-4">
+            <i class="bi bi-clock-history me-2"></i>Track My Orders
+          </a>
+          {% endif %}
+        </div>
+
+        <div class="row g-3 pt-2">
+          <div class="col-4">
+            <div class="sc-stat-chip text-center">
+              <div class="fw-bold fs-4 text-success brand-font">12+</div>
+              <div class="text-muted small fw-medium">Fresh Dishes</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="sc-stat-chip text-center">
+              <div class="fw-bold fs-4 text-warning brand-font">10 min</div>
+              <div class="text-muted small fw-medium">Avg Pickup</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="sc-stat-chip text-center">
+              <div class="fw-bold fs-4 text-success brand-font">100%</div>
+              <div class="text-muted small fw-medium">Hygienic Kitchen</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 fade-up">
+        <div class="sc-hero-media">
+          <img src="{{ url_for('static', filename='images/hero_canteen.jpg') }}"
+               onerror="this.src='/static/images/placeholder_food.jpg'"
+               alt="Fresh dishes at Smart Canteen" />
+          <div class="sc-hero-float-card">
+            <div>
+              <div class="small text-muted fw-semibold">Today's Kitchen Status</div>
+              <div class="fw-bold text-success d-flex align-items-center gap-2">
+                <span class="spinner-grow spinner-grow-sm text-success" role="status"></span>
+                Open &amp; Serving Hot Meals
+              </div>
+            </div>
+            <a href="{{ url_for('menu_page') }}" class="btn btn-sc-primary btn-sm px-3">Order Now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Promotional Banner -->
+<section class="py-4">
+  <div class="container">
+    <div class="sc-promo-banner p-4 p-lg-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <span class="sc-promo-badge mb-3">Campus Special • Daily Fresh</span>
+          <h2 class="fw-bold text-white mb-2">Skip the Lunch Rush Between Lectures!</h2>
+          <p class="mb-4 opacity-75">
+            Pre-order your favorite Masala Dosa, Paneer Tikka Bowl, or Iced Cold Coffee right from your phone and track live kitchen status from Order Placed to Ready for Pickup.
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('menu_page') }}?category=Lunch" class="btn btn-sc-primary">
+              Browse Lunch Specials
+            </a>
+            <a href="{{ url_for('menu_page') }}?category=Beverages" class="btn btn-light rounded-pill fw-semibold px-4 text-success">
+              Cold Drinks &amp; Chai
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <img src="{{ url_for('static', filename='images/promo_combo.jpg') }}"
+               onerror="this.src='/static/images/placeholder_food.jpg'"
+               alt="Canteen Combo Meal"
+               class="img-fluid rounded-4 shadow-lg w-100"
+               style="max-height: 250px; object-fit: cover;" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Popular Food Items -->
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+      <div>
+        <span class="text-uppercase fw-bold small" style="color: var(--sc-orange); letter-spacing: 0.08em;">Student Favorites</span>
+        <h2 class="fw-bold mb-1" style="color: var(--sc-green);">Popular Dishes Today</h2>
+        <p class="text-muted mb-0">Top picks loved across campus — freshly cooked to order.</p>
+      </div>
+      <a href="{{ url_for('menu_page') }}" class="btn btn-sc-outline">
+        View Full Menu <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-4">
+      {% for item in popular_foods %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="sc-food-card">
+          <div class="sc-food-img-wrap">
+            <img src="{{ item.image_url }}" onerror="this.src='/static/images/placeholder_food.jpg'" alt="{{ item.food_name }}" />
+            <span class="sc-category-pill">{{ item.category }}</span>
+            {% if item.is_popular %}
+            <span class="sc-popular-pill"><i class="bi bi-fire me-1"></i>Popular</span>
+            {% endif %}
+          </div>
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <h5 class="fw-bold mb-0">{{ item.food_name }}</h5>
+              <span class="sc-avail-badge available">Available</span>
+            </div>
+            <p class="text-muted small mb-3 flex-grow-1">{{ item.description }}</p>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+              <span class="sc-food-price">₹{{ "%.0f"|format(item.price) if item.price == item.price|int else "%.2f"|format(item.price) }}</span>
+              <button class="btn btn-sc-primary btn-sm px-3" onclick="addToCart({{ item.food_id }}, 1, this)">
+                <i class="bi bi-bag-plus me-1"></i>Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12">
+        <div class="sc-surface-card p-4 text-center text-muted">
+          No popular dishes available right now. Check the full menu!
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- About / How Smart Canteen Works -->
+<section class="py-4">
+  <div class="container">
+    <div class="sc-surface-card p-4 p-lg-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+          <span class="text-uppercase fw-bold small" style="color: var(--sc-orange); letter-spacing: 0.08em;">About Smart Canteen</span>
+          <h3 class="fw-bold mt-1 mb-3" style="color: var(--sc-green);">Designed for Busy Campus Life</h3>
+          <p class="text-muted mb-0">
+            Located at Campus Block B, our Smart Canteen pairs nutritious, chef-crafted meals with instant online ordering. Whether it’s an 8 AM masala dosa before class or an iced coffee break with friends, we make dining effortless.
+          </p>
+        </div>
+        <div class="col-lg-7">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="p-3 rounded-4 h-100" style="background: var(--sc-cream);">
+                <div class="fs-3 text-warning mb-2"><i class="bi bi-search-heart"></i></div>
+                <h6 class="fw-bold">1. Browse &amp; Pick</h6>
+                <p class="small text-muted mb-0">Filter by Breakfast, Lunch, Snacks, Beverages, or Fast Food.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 rounded-4 h-100" style="background: var(--sc-cream);">
+                <div class="fs-3 text-success mb-2"><i class="bi bi-bag-check-fill"></i></div>
+                <h6 class="fw-bold">2. Order Online</h6>
+                <p class="small text-muted mb-0">Confirm your cart and get a unique Order ID immediately.</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 rounded-4 h-100" style="background: var(--sc-cream);">
+                <div class="fs-3 text-warning mb-2"><i class="bi bi-bell-fill"></i></div>
+                <h6 class="fw-bold">3. Track &amp; Pickup</h6>
+                <p class="small text-muted mb-0">Watch live prep status and collect when Ready for Pickup.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

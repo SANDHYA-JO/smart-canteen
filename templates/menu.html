@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Food Menu — SMART CANTEEN{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <!-- Header -->
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+      <div>
+        <span class="text-uppercase fw-bold small" style="color: var(--sc-orange); letter-spacing: 0.08em;">Fresh Daily Kitchen</span>
+        <h1 class="fw-bold mb-1" style="color: var(--sc-green);">Explore Our Menu</h1>
+        <p class="text-muted mb-0">Choose from Breakfast, Lunch, Snacks, Beverages, and Fast Food.</p>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2" style="min-width: 280px;">
+        <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white border">
+          <span class="input-group-text bg-white border-0 ps-3 text-muted"><i class="bi bi-search"></i></span>
+          <input type="search" id="menuSearchInput" class="form-control border-0 shadow-none" placeholder="Search dishes, ingredients..." aria-label="Search menu" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Filters & Availability Toggle -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-2">
+      <div class="d-flex flex-wrap gap-2" id="categoryFilterBar">
+        <button type="button" class="sc-filter-btn active" data-category="All">All Items</button>
+        {% for cat in categories %}
+        <button type="button" class="sc-filter-btn" data-category="{{ cat }}">{{ cat }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" role="switch" id="availableOnlySwitch" />
+        <label class="form-check-label small fw-semibold text-muted" for="availableOnlySwitch">
+          Available Only
+        </label>
+      </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <span class="small text-muted fw-medium" id="menuResultCount">Loading menu...</span>
+      <a href="{{ url_for('cart_page') }}" class="small fw-bold text-decoration-none" style="color: var(--sc-orange);">
+        Go to Cart <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="row g-4" id="menuGrid">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-warning" role="status"></div>
+        <div class="small text-muted mt-2">Fetching fresh menu items...</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const menuGrid = document.getElementById("menuGrid");
+  const searchInput = document.getElementById("menuSearchInput");
+  const availSwitch = document.getElementById("availableOnlySwitch");
+  const resultCount = document.getElementById("menuResultCount");
+  const filterBtns = document.querySelectorAll("#categoryFilterBar .sc-filter-btn");
+
+  let activeCategory = "All";
+  let debounceTimer = null;
+
+  // Check URL query param for initial category
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialCat = urlParams.get("category");
+  if (initialCat) {
+    filterBtns.forEach((btn) => {
+      if (btn.dataset.category.toLowerCase() === initialCat.toLowerCase()) {
+        activeCategory = btn.dataset.category;
+      }
+    });
+  }
+
+  function syncActiveButton() {
+    filterBtns.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.category === activeCategory);
+    });
+  }
+  syncActiveButton();
+
+  async function loadMenu() {
+    const params = new URLSearchParams();
+    if (activeCategory && activeCategory !== "All") {
+      params.set("category", activeCategory);
+    }
+    const q = searchInput.value.trim();
+    if (q) params.set("search", q);
+    if (availSwitch.checked) params.set("available_only", "1");
+
+    try {
+      const data = await apiFetch(`/api/menu?${params.toString()}`);
+      renderMenu(data.items || []);
+    } catch (err) {
+      menuGrid.innerHTML = `
+        <div class="col-12">
+          <div class="alert alert-danger rounded-4">${escapeHtml(err.message)}</div>
+        </div>`;
+    }
+  }
+
+  function renderMenu(items) {
+    resultCount.textContent = `Showing ${items.length} ${items.length === 1 ? "dish" : "dishes"}`;
+
+    if (items.length === 0) {
+      menuGrid.innerHTML = `
+        <div class="col-12">
+          <div class="sc-surface-card p-5 text-center">
+            <i class="bi bi-emoji-frown fs-1 text-muted d-block mb-2"></i>
+            <h5 class="fw-bold">No dishes matched your filter</h5>
+            <p class="text-muted small mb-3">Try clearing your search or switching categories.</p>
+            <button type="button" class="btn btn-sc-outline btn-sm" id="resetFiltersBtn">Reset Filters</button>
+          </div>
+        </div>`;
+      const resetBtn = document.getElementById("resetFiltersBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          activeCategory = "All";
+          searchInput.value = "";
+          availSwitch.checked = false;
+          syncActiveButton();
+          loadMenu();
+        });
+      }
+      return;
+    }
+
+    menuGrid.innerHTML = items.map((item) => {
+      const isAvail = Boolean(item.availability);
+      return `
+        <div class="col-sm-6 col-lg-4 fade-up">
+          <div class="sc-food-card ${isAvail ? "" : "unavailable"}">
+            <div class="sc-food-img-wrap">
+              <img src="${escapeHtml(item.image_url)}"
+                   onerror="this.src='/static/images/placeholder_food.jpg'"
+                   alt="${escapeHtml(item.food_name)}" />
+              <span class="sc-category-pill">${escapeHtml(item.category)}</span>
+              ${item.is_popular ? '<span class="sc-popular-pill"><i class="bi bi-fire me-1"></i>Popular</span>' : ""}
+            </div>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                <h5 class="fw-bold mb-0">${escapeHtml(item.food_name)}</h5>
+                <span class="sc-avail-badge ${isAvail ? "available" : "sold-out"}">
+                  ${isAvail ? "Available" : "Unavailable"}
+                </span>
+              </div>
+              <p class="text-muted small mb-3 flex-grow-1">${escapeHtml(item.description)}</p>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="sc-food-price">${formatPrice(item.price)}</span>
+                ${
+                  isAvail
+                    ? `<button type="button" class="btn btn-sc-primary btn-sm px-3" onclick="addToCart(${item.food_id}, 1, this)">
+                         <i class="bi bi-bag-plus me-1"></i>Add to Cart
+                       </button>`
+                    : `<button type="button" class="btn btn-secondary btn-sm px-3 rounded-pill" disabled>
+                         Sold Out
+                       </button>`
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeCategory = btn.dataset.category;
+      syncActiveButton();
+      loadMenu();
+    });
+  });
+
+  searchInput.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(loadMenu, 220);
+  });
+
+  availSwitch.addEventListener("change", loadMenu);
+
+  loadMenu();
+});
+</script>
+{% endblock %}

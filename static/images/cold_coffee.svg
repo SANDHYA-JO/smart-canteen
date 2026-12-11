@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FAF6F0"/>
+      <stop offset="100%" stop-color="#E7D8C5"/>
+    </radialGradient>
+    <linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C68B59"/>
+      <stop offset="45%" stop-color="#8B5A2B"/>
+      <stop offset="100%" stop-color="#4A2C11"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1B4332" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="560" fill="url(#bg)"/>
+  <!-- Straw -->
+  <path d="M445 65 L415 240" stroke="#1B4332" stroke-width="14" stroke-linecap="round"/>
+  <!-- Glass -->
+  <path d="M295 155 L505 155 L475 475 C473 490, 460 500, 445 500 L355 500 C340 500, 327 490, 325 475 Z" fill="#FFFFFF" fill-opacity="0.7" stroke="#FFFFFF" stroke-width="6" filter="url(#sh)"/>
+  <path d="M306 205 L494 205 L468 468 C467 480, 457 488, 445 488 L355 488 C343 488, 333 480, 332 468 Z" fill="url(#coffee)"/>
+  <!-- Milk Swirl -->
+  <path d="M325 270 Q400 320 480 265 Q410 365 330 345 Z" fill="#FFFBEB" opacity="0.55"/>
+  <!-- Ice Cream & Whipped Cream -->
+  <circle cx="400" cy="185" r="56" fill="#FFFDF7"/>
+  <circle cx="365" cy="195" r="36" fill="#FFFBEB"/>
+  <circle cx="435" cy="195" r="36" fill="#FFFBEB"/>
+  <!-- Caramel Drizzle -->
+  <path d="M355 160 Q400 205 445 165" fill="none" stroke="#D97706" stroke-width="7" stroke-linecap="round"/>
+  <path d="M370 145 Q400 180 430 148" fill="none" stroke="#B45309" stroke-width="5" stroke-linecap="round"/>
+</svg>

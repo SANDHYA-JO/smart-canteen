@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — SMART CANTEEN{% endblock %}
+
+{% block content %}
+<section class="py-4 py-lg-5">
+  <div class="container">
+    <!-- Top Header -->
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+      <div>
+        <span class="text-uppercase fw-bold small" style="color: var(--sc-orange); letter-spacing: 0.08em;">Canteen Operations</span>
+        <h1 class="fw-bold mb-1" style="color: var(--sc-green);">Administrator Dashboard</h1>
+        <p class="text-muted mb-0">Manage food items, live kitchen order queues, daily sales, and order history.</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sc-outline btn-sm" id="adminRefreshBtn">
+          <i class="bi bi-arrow-clockwise me-1"></i>Refresh Data
+        </button>
+        <button type="button" class="btn btn-sc-primary btn-sm px-3" id="openAddFoodModalBtn">
+          <i class="bi bi-plus-lg me-1"></i>Add Food Item
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="sc-kpi-card h-100">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="small text-muted fw-semibold">Total Orders</div>
+              <div class="fs-2 fw-bold brand-font mt-1" style="color: var(--sc-green);" id="kpiTotalOrders">-</div>
+              <div class="small text-muted mt-1"><span id="kpiActiveOrders">0</span> active now</div>
+            </div>
+            <div class="sc-kpi-icon" style="background: var(--sc-orange-soft); color: var(--sc-orange);">
+              <i class="bi bi-receipt"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="sc-kpi-card h-100">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="small text-muted fw-semibold">Registered Students</div>
+              <div class="fs-2 fw-bold brand-font mt-1" style="color: var(--sc-green);" id="kpiTotalStudents">-</div>
+              <div class="small text-muted mt-1">Campus accounts</div>
+            </div>
+            <div class="sc-kpi-icon" style="background: var(--sc-green-soft); color: var(--sc-green);">
+              <i class="bi bi-people-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="sc-kpi-card h-100">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="small text-muted fw-semibold">Daily Sales (Today)</div>
+              <div class="fs-2 fw-bold brand-font mt-1" style="color: var(--sc-orange);" id="kpiDailySales">₹0</div>
+              <div class="small text-muted mt-1">Excludes cancelled</div>
+            </div>
+            <div class="sc-kpi-icon" style="background: #fef3c7; color: #b45309;">
+              <i class="bi bi-currency-rupee"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="sc-kpi-card h-100">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="small text-muted fw-semibold">Menu Items</div>
+              <div class="fs-2 fw-bold brand-font mt-1" style="color: var(--sc-green);" id="kpiMenuCount">-</div>
+              <div class="small text-muted mt-1"><span id="kpiAvailCount">0</span> available</div>
+            </div>
+            <div class="sc-kpi-icon" style="background: #e0f2fe; color: #0369a1;">
+              <i class="bi bi-egg-fried"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Management Tabs -->
+    <ul class="nav nav-pills mb-4 gap-2" id="adminTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="sc-filter-btn active" id="orders-tab" data-bs-toggle="pill" data-bs-target="#ordersPane" type="button" role="tab">
+          <i class="bi bi-list-check me-1"></i>Customer Orders &amp; History
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="sc-filter-btn" id="menu-tab" data-bs-toggle="pill" data-bs-target="#menuPane" type="button" role="tab">
+          <i class="bi bi-cup-straw me-1"></i>Food Menu Management
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Tab 1: Customer Orders & Order History -->
+      <div class="tab-pane fade show active" id="ordersPane" role="tabpanel">
+        <div class="sc-surface-card p-3 p-md-4">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+            <h5 class="fw-bold mb-0" style="color: var(--sc-green);">All Customer Orders</h5>
+            <div class="d-flex flex-wrap gap-2">
+              <select id="adminOrderStatusFilter" class="form-select form-select-sm rounded-pill px-3" style="width: auto;">
+                <option value="All">All Statuses</option>
+                <option value="Order Placed">Order Placed</option>
+                <option value="Preparing">Preparing</option>
+                <option value="Ready for Pickup">Ready for Pickup</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <input type="search" id="adminOrderSearch" class="form-control form-control-sm rounded-pill px-3" placeholder="Search Order ID or Student..." style="width: 220px;" />
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table sc-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Student</th>
+                  <th>Ordered Items</th>
+                  <th>Total</th>
+                  <th>Date &amp; Time</th>
+                  <th>Status</th>
+                  <th>Update Status</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersBody">
+                <tr>
+                  <td colspan="7" class="text-center py-4 text-muted">Loading orders...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Food Menu Management -->
+      <div class="tab-pane fade" id="menuPane" role="tabpanel">
+        <div class="sc-surface-card p-3 p-md-4">
+          <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+            <h5 class="fw-bold mb-0" style="color: var(--sc-green);">Menu Items Catalog</h5>
+            <button type="button" class="btn btn-sc-primary btn-sm" id="openAddFoodModalBtn2">
+              <i class="bi bi-plus-circle me-1"></i>Add New Dish
+            </button>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table sc-table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Dish</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Availability</th>
+                  <th>Popular</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminMenuBody">
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-muted">Loading menu items...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Add / Edit Food Item Modal -->
+<div class="modal fade" id="foodFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-header border-0 px-4 pt-4 pb-2">
+        <h5 class="modal-title fw-bold" style="color: var(--sc-green);" id="foodModalTitle">Add Food Item</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="foodItemForm" novalidate>
+        <div class="modal-body px-4 py-3">
+          <input type="hidden" id="foodIdInput" />
+          <div id="foodFormAlert" class="alert d-none small rounded-3"></div>
+
+          <div class="row g-3">
+            <div class="col-md-7">
+              <label class="form-label fw-semibold small" for="foodNameInput">Food Name</label>
+              <input type="text" class="form-control sc-form-control" id="foodNameInput" placeholder="e.g., Paneer Wrap" required />
+            </div>
+            <div class="col-md-5">
+              <label class="form-label fw-semibold small" for="foodCategoryInput">Category</label>
+              <select class="form-select sc-form-control" id="foodCategoryInput" required>
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold small" for="foodDescInput">Description</label>
+              <textarea class="form-control sc-form-control" id="foodDescInput" rows="2" placeholder="Describe ingredients and serving style..." required></textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold small" for="foodPriceInput">Price (₹)</label>
+              <input type="number" step="0.5" min="1" max="10000" class="form-control sc-form-control" id="foodPriceInput" placeholder="90" required />
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-semibold small" for="foodImageUrlInput">Image URL (or upload file below)</label>
+              <input type="text" class="form-control sc-form-control" id="foodImageUrlInput" placeholder="/static/images/placeholder_food.jpg" />
+            </div>
+            <div class="col-md-7">
+              <label class="form-label fw-semibold small" for="foodImageFileInput">Upload Image File (Optional)</label>
+              <input type="file" class="form-control sc-form-control" id="foodImageFileInput" accept="image/*" />
+            </div>
+            <div class="col-md-5 d-flex align-items-end gap-4 pb-2">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="foodAvailInput" checked />
+                <label class="form-check-label small fw-semibold" for="foodAvailInput">Available</label>
+              </div>
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="foodPopularInput" />
+                <label class="form-check-label small fw-semibold" for="foodPopularInput">Popular</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 px-4 pb-4 pt-2">
+          <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sc-primary px-4" id="saveFoodBtn">Save Food Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const VALID_STATUSES = ["Order Placed", "Preparing", "Ready for Pickup", "Completed", "Cancelled"];
+
+  const ordersBody = document.getElementById("adminOrdersBody");
+  const menuBody = document.getElementById("adminMenuBody");
+  const statusFilter = document.getElementById("adminOrderStatusFilter");
+  const orderSearch = document.getElementById("adminOrderSearch");
+  const refreshBtn = document.getElementById("adminRefreshBtn");
+
+  const foodModalEl = document.getElementById("foodFormModal");
+  const foodModal = new bootstrap.Modal(foodModalEl);
+  const foodForm = document.getElementById("foodItemForm");
+  const foodFormAlert = document.getElementById("foodFormAlert");
+
+  let menuCache = [];
+
+  function statusBadgeClass(status) {
+    return "status-" + status.toLowerCase().replace(/\s+/g, "-");
+  }
+
+  async function loadStats() {
+    try {
+      const s = await apiFetch("/api/admin/stats");
+      document.getElementById("kpiTotalOrders").textContent = s.total_orders;
+      document.getElementById("kpiActiveOrders").textContent = s.active_orders;
+      document.getElementById("kpiTotalStudents").textContent = s.total_students;
+      document.getElementById("kpiDailySales").textContent = formatPrice(s.daily_sales);
+      document.getElementById("kpiMenuCount").textContent = s.total_menu_items;
+      document.getElementById("kpiAvailCount").textContent = s.available_items;
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  }
+
+  async function loadOrders() {
+    const params = new URLSearchParams();
+    if (statusFilter.value !== "All") params.set("status", statusFilter.value);
+    if (orderSearch.value.trim()) params.set("search", orderSearch.value.trim());
+
+    try {
+      const data = await apiFetch(`/api/admin/orders?${params.toString()}`);
+      const orders = data.orders || [];
+      if (orders.length === 0) {
+        ordersBody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No orders found matching filters.</td></tr>`;
+        return;
+      }
+
+      ordersBody.innerHTML = orders.map((order) => {
+        const itemsSummary = order.items
+          .map((it) => `<span class="badge bg-light text-dark border me-1 mb-1">${it.quantity}&times; ${escapeHtml(it.food_name)}</span>`)
+          .join("");
+        return `
+          <tr>
+            <td class="fw-bold" style="color: var(--sc-green);">${escapeHtml(order.order_id)}</td>
+            <td>
+              <div class="fw-semibold small">${escapeHtml(order.customer_name || "Student")}</div>
+              <div class="text-muted" style="font-size: 0.76rem;">${escapeHtml(order.student_id || order.customer_email || "")}</div>
+            </td>
+            <td style="max-width: 260px;">${itemsSummary}</td>
+            <td class="fw-bold" style="color: var(--sc-orange);">${formatPrice(order.total_amount)}</td>
+            <td class="small text-muted">${escapeHtml(order.order_date)}</td>
+            <td>
+              <span class="sc-status-badge ${statusBadgeClass(order.order_status)}">
+                ${escapeHtml(order.order_status)}
+              </span>
+            </td>
+            <td>
+              <select class="form-select form-select-sm rounded-pill"
+                      onchange="updateOrderStatus('${escapeHtml(order.order_id)}', this.value)"
+                      style="min-width: 155px;">
+                ${VALID_STATUSES.map(
+                  (st) => `<option value="${st}" ${st === order.order_status ? "selected" : ""}>${st}</option>`
+                ).join("")}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    } catch (err) {
+      ordersBody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-3">${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  async function loadAdminMenu() {
+    try {
+      const data = await apiFetch("/api/menu");
+      menuCache = data.items || [];
+      if (menuCache.length === 0) {
+        menuBody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No menu items yet. Add one!</td></tr>`;
+        return;
+      }
+      menuBody.innerHTML = menuCache.map((item) => `
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-3">
+              <img src="${escapeHtml(item.image_url)}"
+                   onerror="this.src='/static/images/placeholder_food.jpg'"
+                   alt="${escapeHtml(item.food_name)}"
+                   class="rounded-3 object-fit-cover flex-shrink-0"
+                   style="width: 54px; height: 54px;" />
+              <div>
+                <div class="fw-bold">${escapeHtml(item.food_name)}</div>
+                <div class="small text-muted text-truncate" style="max-width: 260px;">${escapeHtml(item.description)}</div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge rounded-pill bg-light text-dark border">${escapeHtml(item.category)}</span></td>
+          <td class="fw-bold" style="color: var(--sc-green);">${formatPrice(item.price)}</td>
+          <td>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" ${item.availability ? "checked" : ""} onchange="toggleFoodAvailability(${item.food_id}, this.checked)" />
+              <label class="small fw-semibold ${item.availability ? "text-success" : "text-danger"}">
+                ${item.availability ? "Available" : "Unavailable"}
+              </label>
+            </div>
+          </td>
+          <td>
+            ${item.is_popular ? '<span class="badge bg-warning text-dark rounded-pill">Popular</span>' : '<span class="text-muted small">—</span>'}
+          </td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 me-1" onclick="openEditFoodModal(${item.food_id})">
+              <i class="bi bi-pencil"></i> Edit
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="deleteFoodItem(${item.food_id}, '${escapeHtml(item.food_name)}')">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    } catch (err) {
+      menuBody.innerHTML = `<tr><td colspan="6" class="text-center text-danger py-3">${escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  window.updateOrderStatus = async function (orderId, newStatus) {
+    try {
+      const res = await apiFetch(`/api/admin/orders/${encodeURIComponent(orderId)}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ order_status: newStatus }),
+      });
+      showToast(res.message, "success");
+      loadStats();
+      loadOrders();
+    } catch (err) {
+      showToast(err.message, "error");
+      loadOrders();
+    }
+  };
+
+  window.toggleFoodAvailability = async function (foodId, avail) {
+    try {
+      const res = await apiFetch(`/api/menu/${foodId}/availability`, {
+        method: "PATCH",
+        body: JSON.stringify({ availability: avail }),
+      });
+      showToast(res.message, "info");
+      loadStats();
+      loadAdminMenu();
+    } catch (err) {
+      showToast(err.message, "error");
+      loadAdminMenu();
+    }
+  };
+
+  function openAddModal() {
+    foodForm.reset();
+    foodFormAlert.classList.add("d-none");
+    document.getElementById("foodModalTitle").textContent = "Add New Food Item";
+    document.getElementById("foodIdInput").value = "";
+    document.getElementById("foodAvailInput").checked = true;
+    document.getElementById("foodPopularInput").checked = false;
+    document.getElementById("foodImageUrlInput").value = "/static/images/placeholder_food.jpg";
+    foodModal.show();
+  }
+
+  window.openEditFoodModal = function (foodId) {
+    const item = menuCache.find((x) => x.food_id === foodId);
+    if (!item) return;
+    foodFormAlert.classList.add("d-none");
+    document.getElementById("foodModalTitle").textContent = `Edit: ${item.food_name}`;
+    document.getElementById("foodIdInput").value = item.food_id;
+    document.getElementById("foodNameInput").value = item.food_name;
+    document.getElementById("foodCategoryInput").value = item.category;
+    document.getElementById("foodDescInput").value = item.description;
+    document.getElementById("foodPriceInput").value = item.price;
+    document.getElementById("foodImageUrlInput").value = item.image_url;
+    document.getElementById("foodImageFileInput").value = "";
+    document.getElementById("foodAvailInput").checked = Boolean(item.availability);
+    document.getElementById("foodPopularInput").checked = Boolean(item.is_popular);
+    foodModal.show();
+  };
+
+  window.deleteFoodItem = async function (foodId, foodName) {
+    if (!confirm(`Delete "${foodName}" from the menu? Existing past orders will still remain intact.`)) {
+      return;
+    }
+    try {
+      const res = await apiFetch(`/api/menu/${foodId}`, { method: "DELETE" });
+      showToast(res.message, "info");
+      loadStats();
+      loadAdminMenu();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
+  foodForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    foodFormAlert.classList.add("d-none");
+
+    const foodId = document.getElementById("foodIdInput").value.trim();
+    const formData = new FormData();
+    formData.append("food_name", document.getElementById("foodNameInput").value.trim());
+    formData.append("category", document.getElementById("foodCategoryInput").value);
+    formData.append("description", document.getElementById("foodDescInput").value.trim());
+    formData.append("price", document.getElementById("foodPriceInput").value);
+    formData.append("image_url", document.getElementById("foodImageUrlInput").value.trim());
+    formData.append("availability", document.getElementById("foodAvailInput").checked ? "1" : "0");
+    formData.append("is_popular", document.getElementById("foodPopularInput").checked ? "1" : "0");
+
+    const fileInput = document.getElementById("foodImageFileInput");
+    if (fileInput.files && fileInput.files[0]) {
+      formData.append("image_file", fileInput.files[0]);
+    }
+
+    const saveBtn = document.getElementById("saveFoodBtn");
+    const orig = saveBtn.innerHTML;
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+
+    try {
+      const url = foodId ? `/api/menu/${foodId}` : "/api/menu";
+      const method = foodId ? "PUT" : "POST";
+      const res = await apiFetch(url, { method, body: formData });
+      showToast(res.message, "success");
+      foodModal.hide();
+      loadStats();
+      loadAdminMenu();
+    } catch (err) {
+      foodFormAlert.className = "alert alert-danger small rounded-3";
+      foodFormAlert.textContent = err.message;
+      foodFormAlert.classList.remove("d-none");
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = orig;
+    }
+  });
+
+  document.getElementById("openAddFoodModalBtn").addEventListener("click", openAddModal);
+  document.getElementById("openAddFoodModalBtn2").addEventListener("click", openAddModal);
+  statusFilter.addEventListener("change", loadOrders);
+
+  let searchTimer = null;
+  orderSearch.addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadOrders, 220);
+  });
+
+  refreshBtn.addEventListener("click", () => {
+    loadStats();
+    loadOrders();
+    loadAdminMenu();
+    showToast("Dashboard refreshed.", "info");
+  });
+
+  loadStats();
+  loadOrders();
+  loadAdminMenu();
+});
+</script>
+{% endblock %}

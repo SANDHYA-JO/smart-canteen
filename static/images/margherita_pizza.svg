@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F6E3CC"/>
+    </radialGradient>
+    <radialGradient id="crust" cx="50%" cy="50%" r="55%">
+      <stop offset="70%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </radialGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1B4332" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="560" fill="url(#bg)"/>
+  <!-- Wooden Board -->
+  <circle cx="400" cy="285" r="225" fill="#92400E" filter="url(#sh)"/>
+  <circle cx="400" cy="285" r="212" fill="#B45309"/>
+  <!-- Pizza Crust -->
+  <circle cx="400" cy="285" r="192" fill="url(#crust)"/>
+  <!-- Tomato Sauce -->
+  <circle cx="400" cy="285" r="165" fill="#DC2626"/>
+  <!-- Mozzarella Patches -->
+  <circle cx="345" cy="235" r="46" fill="#FEF3C7"/>
+  <circle cx="450" cy="235" r="44" fill="#FEF3C7"/>
+  <circle cx="335" cy="335" r="48" fill="#FEF3C7"/>
+  <circle cx="455" cy="335" r="45" fill="#FEF3C7"/>
+  <circle cx="400" cy="285" r="52" fill="#FFFBEB"/>
+  <!-- Slice Lines -->
+  <line x1="210" y1="285" x2="590" y2="285" stroke="#78350F" stroke-width="3" opacity="0.3"/>
+  <line x1="400" y1="95" x2="400" y2="475" stroke="#78350F" stroke-width="3" opacity="0.3"/>
+  <line x1="265" y1="150" x2="535" y2="420" stroke="#78350F" stroke-width="3" opacity="0.3"/>
+  <line x1="535" y1="150" x2="265" y2="420" stroke="#78350F" stroke-width="3" opacity="0.3"/>
+  <!-- Basil Leaves -->
+  <path d="M382 268 C395 245, 420 250, 412 272 C404 288, 386 284, 382 268 Z" fill="#1B4332"/>
+  <path d="M320 225 C332 204, 355 210, 348 230 C340 245, 324 240, 320 225 Z" fill="#15803D"/>
+  <path d="M445 320 C458 298, 482 304, 474 324 C466 338, 448 334, 445 320 Z" fill="#1B4332"/>
+  <path d="M325 340 C338 318, 360 324, 352 344 C344 358, 328 354, 325 340 Z" fill="#15803D"/>
+</svg>

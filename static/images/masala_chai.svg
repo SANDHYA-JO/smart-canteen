@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="70%">
+      <stop offset="0%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#EBD9C3"/>
+    </radialGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#C2410C"/>
+      <stop offset="100%" stop-color="#7C2D12"/>
+    </linearGradient>
+    <filter id="sh" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1B4332" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="800" height="560" fill="url(#bg)"/>
+  <!-- Saucer -->
+  <ellipse cx="400" cy="425" rx="220" ry="70" fill="#FFFFFF" filter="url(#sh)"/>
+  <ellipse cx="400" cy="425" rx="165" ry="48" fill="#FAF6F0"/>
+  <!-- Cup Handle -->
+  <path d="M515 260 C570 260, 575 350, 505 365" fill="none" stroke="#9A3412" stroke-width="20" stroke-linecap="round"/>
+  <!-- Cup Body -->
+  <path d="M275 230 L525 230 L490 400 C486 420, 466 432, 444 432 L356 432 C334 432, 314 420, 310 400 Z" fill="url(#cup)" filter="url(#sh)"/>
+  <ellipse cx="400" cy="230" rx="125" ry="38" fill="#FFFFFF"/>
+  <ellipse cx="400" cy="232" rx="112" ry="30" fill="#D99B66"/>
+  <!-- Cardamom & Cinnamon on Saucer -->
+  <ellipse cx="265" cy="435" rx="14" ry="8" fill="#4D7C0F" transform="rotate(-20 265 435)"/>
+  <ellipse cx="295" cy="445" rx="12" ry="7" fill="#3F6212" transform="rotate(15 295 445)"/>
+  <!-- Steam -->
+  <path d="M355 170 Q340 135 360 105" fill="none" stroke="#EA580C" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M400 155 Q385 120 405 90" fill="none" stroke="#EA580C" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+  <path d="M445 170 Q430 135 450 105" fill="none" stroke="#EA580C" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+</svg>
